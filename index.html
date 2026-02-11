@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Per te ❤️</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: system-ui, -apple-system, Arial, sans-serif;
+            background: #ffe6ec;
+        }
+        
+        .phone {
+            width: 340px;
+            height: 680px;
+            background: #fff;
+            border-radius: 38px;
+            padding: 18px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, .18);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        
+        .top {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .media {
+            width: 100%;
+            border-radius: 18px;
+            overflow: hidden;
+            background: #000;
+            aspect-ratio: 1 / 1;
+        }
+        
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .question {
+            font-size: 18px;
+            margin: 0;
+            padding: 0 6px;
+            color: #111;
+            text-align: center;
+        }
+        
+        .bottom {
+            position: relative;
+            overflow: hidden;
+            padding: 0;
+            min-height: 300px;
+            /* IMPORTANTISSIMO: zero padding */
+            border-radius: 20px;
+            background: #f4f4f6;
+        }
+        /* contenuti centrali (YES + msg) che NON limitano l'area di movimento */
+        
+        .ui {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            pointer-events: none;
+            /* così il "No" resta cliccabile (se mai ci riesce) */
+        }
+        
+        #msg {
+            display: none;
+            font-size: 22px;
+            font-weight: 700;
+        }
+        
+        #yesBtn {
+            position: absolute;
+            left: 50%;
+            bottom: 18px;
+            transform: translateX(-50%);
+            background: #111;
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            padding: 14px 18px;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 2;
+        }
+        
+        #noBtn {
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: #fff;
+            color: #111;
+            border: 1px solid #ddd;
+            border-radius: 14px;
+            padding: 14px 18px;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 3;
+        }
+        
+        .bigYes {
+            font-size: 90px;
+            font-weight: 2000px;
+            letter-spacing: -2px;
+            margin: 0;
+        }
+        
+        .btnRow {
+            position: absolute;
+            bottom: 18px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+        
+        button {
+            border: none;
+            border-radius: 14px;
+            padding: 14px 18px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        #yesBtn {
+            background: #111;
+            color: #fff;
+        }
+        
+        #noBtn {
+            background: #fff;
+            color: #111;
+            border: 1px solid #ddd;
+            position: relative;
+        }
+        
+        #msg {
+            display: none;
+            font-size: 22px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="phone">
+        <div class="top">
+            <div class="media">
+                <video autoplay loop muted playsinline preload="auto">
+          <source src="piccino.mp4" type="video/mp4" />
+        </video>
+            </div>
+            <p class="question">Vuoi essere il mio Valentino? ❤️</p>
+        </div>
+
+        <div class="bottom" id="arena">
+            <div class="ui">
+                <div class="bigYes">Yes</div>
+                <div id="msg">Lo sapevo 😘❤️</div>
+            </div>
+
+            <button id="yesBtn">Sì</button>
+            <button id="noBtn">No</button>
+        </div>
+    </div>
+
+    <script>
+        const arena = document.getElementById("arena");
+        const noBtn = document.getElementById("noBtn");
+        const yesBtn = document.getElementById("yesBtn");
+        const msg = document.getElementById("msg");
+
+        let x = 0,
+            y = 0;
+        let vx = 2.8,
+            vy = 2.2;
+
+        function getLimits() {
+            const r = arena.getBoundingClientRect();
+            const bw = noBtn.offsetWidth;
+            const bh = noBtn.offsetHeight;
+
+            return {
+                maxX: Math.max(0, r.width - bw),
+                maxY: Math.max(0, r.height - bh),
+            };
+        }
+
+        function clamp() {
+            const {
+                maxX,
+                maxY
+            } = getLimits();
+            x = Math.min(Math.max(0, x), maxX);
+            y = Math.min(Math.max(0, y), maxY);
+        }
+
+        function tick() {
+            const {
+                maxX,
+                maxY
+            } = getLimits();
+
+            x += vx;
+            y += vy;
+
+            if (x <= 0) {
+                x = 0;
+                vx *= -1;
+            }
+            if (y <= 0) {
+                y = 0;
+                vy *= -1;
+            }
+            if (x >= maxX) {
+                x = maxX;
+                vx *= -1;
+            }
+            if (y >= maxY) {
+                y = maxY;
+                vy *= -1;
+            }
+
+            noBtn.style.left = x + "px";
+            noBtn.style.top = y + "px";
+
+            requestAnimationFrame(tick);
+        }
+
+        // rende il No “irragiungibile”
+        function teleport() {
+            const {
+                maxX,
+                maxY
+            } = getLimits();
+            x = Math.random() * maxX;
+            y = Math.random() * maxY;
+            noBtn.style.left = x + "px";
+            noBtn.style.top = y + "px";
+        }
+
+        noBtn.addEventListener("pointerenter", () => {
+            vx *= 1.05;
+            vy *= 1.05;
+            teleport();
+        });
+
+        noBtn.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            teleport();
+        });
+
+        yesBtn.addEventListener("click", () => {
+            msg.style.display = "block";
+        });
+
+        window.addEventListener("resize", () => {
+            clamp();
+        });
+
+        requestAnimationFrame(() => {
+            clamp();
+            tick();
+        });
+    </script>
+
+</body>
+
+</html>
